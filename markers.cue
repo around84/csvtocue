@@ -80,3 +80,7 @@ FILE "file.mp3"
         TITLE "Nineteenth Chapter"
         PERFORMER "Podcast Name"
         INDEX 01 139:19
+    TRACK 20 AUDIO
+        TITLE "Twelve Chapter"
+        PERFORMER "Podcast Name"
+        INDEX 01 165:19
