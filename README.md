@@ -15,6 +15,7 @@ In Adobe Audition you can create a marker by pressing M button. It's very useful
 ## Что нужно? / Requirements
 
 1. Установите Python3 / Install Python3
+2. Поправьте параметры в файле config.cfg под себя / Please change your options in config.cfg file
 
 ## Как пользоваться? / How to use it
 
