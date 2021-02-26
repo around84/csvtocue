@@ -1,18 +1,18 @@
 import sys
 import os
 from os import path
+import configparser
 
-# Export Settings
-inputfile = "markers.csv"
-outputfile = "markers.cue"
-podcastfilename = "file.mp3"
-podcastperformer = "Podcast Name"
-podcastdate = "2020"
-podcasttitle = "Episode Title"
-
-########################################################################################################################
-#                              DO NOT TOUCH EVERYTHING BELOW THAT LINE
-########################################################################################################################
+# Import config file config.cfg
+config = configparser.ConfigParser()
+config.read_file(open(r'config.cfg'))
+inputfile = config.get('main', 'inputfile')
+outputfile = config.get('main', 'outputfile')
+podcastfilename = config.get('main', 'podcastfilename')
+podcastperformer = config.get('main', 'podcastperformer')
+podcastdate = config.get('main', 'podcastdate')
+podcasttitle = config.get('main', 'podcasttitle')
+podcastgenre = config.get('main', 'podcastgenre')
 
 # Function to convert timestamps
 # If time markers is in hours, then convert hours:minutes:secs to minutes:secs and return a converted string
@@ -54,7 +54,6 @@ if path.exists(inputfile):
         # When we open a reading file, we also need a writing file
         with open(outputfile, mode='w', encoding='utf-8') as filetowrite:
             # Let's put a headers down there (tabs and spaces are important here!)
-            podcastgenre = "Podcast"
             podcastcomment = "Created by CSVtoCUE by Dmitriy Zombak (Zavtracast)"
             firstcontent = """REM GENRE %s
 REM DATE %s
