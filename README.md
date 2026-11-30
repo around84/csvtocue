@@ -13,6 +13,16 @@
 
 ---
 
+## Быстрый старт (Windows `.exe`)
+
+1. Скачайте архив из раздела **Releases** и распакуйте его в любую папку.
+2. Убедитесь, что `CSVtoCUE.exe` и `config.cfg` находятся в одной папке.
+3. Поместите файл с маркерами (например, `markers.csv`) в ту же папку (или укажите полный путь до него в `config.cfg`).
+4. Отредактируйте `config.cfg` в любом текстовом редакторе (Блокнот, Notepad++, VS Code).
+5. Запустите **`CSVtoCUE.exe`**. Готовый `.cue`-файл появится по пути, указанному в `outputfile`.
+
+---
+
 ## Формат входного файла
 
 Скрипт ожидает текстовый файл с разделителем **табуляция (`\t`)** в кодировке **UTF-8**, где первая строка — заголовок (она пропускается при обработке):
@@ -39,6 +49,7 @@ inputfile = markers.csv
 outputfile = podcast.cue
 podcastfilename = podcast.mp3
 podcastperformer = Zavtracast
+podcastcomment = Created by CSVtoCUE by around84 (Dmitriy Zombak (Zavtracast) fork)
 podcastdate = 2026
 podcasttitle = Выпуск #100
 podcastgenre = Podcast
@@ -50,6 +61,7 @@ podcastgenre = Podcast
 | `outputfile` | Имя или полный путь для сохранения итогового `.cue` |
 | `podcastfilename` | Имя аудиофайла, к которому привязывается `.cue` |
 | `podcastperformer` | Автор / ведущие подкаста (`PERFORMER`) |
+| `podcastcomment` | Комментарий для .cue (`REM COMMENT`) |
 | `podcastdate` | Год или дата выпуска (`REM DATE`) |
 | `podcasttitle` | Название выпуска (`TITLE`) |
 | `podcastgenre` | Жанр (`REM GENRE`) |

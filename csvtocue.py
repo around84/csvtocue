@@ -29,6 +29,7 @@ output_file = raw_output if raw_output.is_absolute() else BASE_DIR / raw_output
 podcast_filename = config.get('main', 'podcastfilename')
 podcast_performer = config.get('main', 'podcastperformer')
 podcast_date = config.get('main', 'podcastdate')
+podcast_comment = config.get('main', 'podcastcomment')
 podcast_title = config.get('main', 'podcasttitle')
 podcast_genre = config.get('main', 'podcastgenre')
 
@@ -77,11 +78,10 @@ if input_file.exists():
         data_lines = data_lines[:99]
 
     with output_file.open(mode='w', encoding='utf-8') as out:
-        comment = "Created by CSVtoCUE by Dmitriy Zombak (Zavtracast)"
         header = (
             f'REM GENRE {podcast_genre}\n'
             f'REM DATE {podcast_date}\n'
-            f'REM COMMENT "{comment}"\n'
+            f'REM COMMENT "{podcast_comment}"\n'
             f'PERFORMER "{escape_cue_text(podcast_performer)}"\n'
             f'TITLE "{escape_cue_text(podcast_title)}"\n'
             f'FILE "{podcast_filename}"'
