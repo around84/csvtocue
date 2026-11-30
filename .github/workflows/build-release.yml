@@ -3,12 +3,14 @@ name: Build Windows EXE and Release
 on:
   push:
     branches:
-      - '**'
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
-      - '.gitignore'
-  workflow_dispatch:
+      - '**'  # Отслеживание всех веток (main, dev, feature/* и т.д.)
+    tags:
+      - 'v*'  # Автоматический релиз при пуше тега вида v1.0.0
+  workflow_dispatch:  # Ручной запуск через интерфейс GitHub
+    branches:
+      - '**'  # Отслеживание всех веток (main, dev, feature/* и т.д.)
+    tags:
+      - 'v*'  # Автоматический релиз при пуше тега вида v1.0.0
 
 jobs:
   build:
@@ -27,13 +29,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller
-
-      - name: Set version name
-        shell: pwsh
-        run: |
-          # Берём имя тега (например, v1.0.0) или ветки (например, main), заменяя '/' на '-'
-          $ver = "${{ github.ref_name }}" -replace '/', '-'
-          echo "VERSION=$ver" >> $env:GITHUB_ENV
 
       - name: Build EXE
         shell: pwsh
@@ -54,19 +49,19 @@ jobs:
           } elseif (Test-Path config.example.cfg) {
             Copy-Item config.example.cfg release_pkg/config.cfg
           }
-          Compress-Archive -Path release_pkg/* -DestinationPath "CSVtoCUE-$env:VERSION-windows.zip"
+          Compress-Archive -Path release_pkg/* -DestinationPath CSVtoCUE-windows.zip
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CSVtoCUE-${{ env.VERSION }}-windows
-          path: CSVtoCUE-${{ env.VERSION }}-windows.zip
+          name: CSVtoCUE-windows-${{ github.ref_name }}
+          path: CSVtoCUE-windows.zip
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: CSVtoCUE-${{ env.VERSION }}-windows.zip
+          files: CSVtoCUE-windows.zip
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
