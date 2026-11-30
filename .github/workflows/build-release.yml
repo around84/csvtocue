@@ -2,9 +2,13 @@ name: Build Windows EXE and Release
 
 on:
   push:
-    tags:
-      - 'v*'  # Запускается автоматически при пуше тега вида v1.0, v1.2.3 и т.д.
-  workflow_dispatch:  # Также позволяет запустить сборку вручную кнопкой в GitHub
+    branches:
+      - '**'
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - '.gitignore'
+  workflow_dispatch:
 
 jobs:
   build:
@@ -24,6 +28,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install pyinstaller
 
+      - name: Set version name
+        shell: pwsh
+        run: |
+          # Берём имя тега (например, v1.0.0) или ветки (например, main), заменяя '/' на '-'
+          $ver = "${{ github.ref_name }}" -replace '/', '-'
+          echo "VERSION=$ver" >> $env:GITHUB_ENV
+
       - name: Build EXE
         shell: pwsh
         run: |
@@ -38,25 +49,24 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path release_pkg
           Copy-Item dist/CSVtoCUE.exe release_pkg/
-          # Копируем config.cfg (или config.example.cfg как config.cfg)
           if (Test-Path config.cfg) {
             Copy-Item config.cfg release_pkg/
           } elseif (Test-Path config.example.cfg) {
             Copy-Item config.example.cfg release_pkg/config.cfg
           }
-          Compress-Archive -Path release_pkg/* -DestinationPath CSVtoCUE-windows.zip
+          Compress-Archive -Path release_pkg/* -DestinationPath "CSVtoCUE-$env:VERSION-windows.zip"
 
-      - name: Upload Artifact (for manual runs)
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CSVtoCUE-windows
-          path: CSVtoCUE-windows.zip
+          name: CSVtoCUE-${{ env.VERSION }}-windows
+          path: CSVtoCUE-${{ env.VERSION }}-windows.zip
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: CSVtoCUE-windows.zip
+          files: CSVtoCUE-${{ env.VERSION }}-windows.zip
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
