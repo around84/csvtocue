@@ -1,0 +1,57 @@
+name: Build Windows EXE and Release
+
+on:
+  push:
+    tags:
+      - 'v*'  # Запускается автоматически при пуше тега вида v1.0, v1.2.3 и т.д.
+  workflow_dispatch:  # Также позволяет запустить сборку вручную кнопкой в GitHub
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+
+      - name: Build EXE
+        run: |
+          pyinstaller --onefile --console --name CSVtoCUE csvtocue.py
+
+      - name: Package release archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release_pkg
+          Copy-Item dist/CSVtoCUE.exe release_pkg/
+          # Копируем config.cfg (или config.example.cfg как config.cfg)
+          if (Test-Path config.cfg) {
+            Copy-Item config.cfg release_pkg/
+          } elseif (Test-Path config.example.cfg) {
+            Copy-Item config.example.cfg release_pkg/config.cfg
+          }
+          Compress-Archive -Path release_pkg/* -DestinationPath CSVtoCUE-windows.zip
+
+      - name: Upload Artifact (for manual runs)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CSVtoCUE-windows
+          path: CSVtoCUE-windows.zip
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: CSVtoCUE-windows.zip
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
