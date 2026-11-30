@@ -1,85 +1,109 @@
 import sys
-import os
-from os import path
+from pathlib import Path
 import configparser
 
-# Import config file config.cfg
-config = configparser.ConfigParser()
-config.read_file(open(r'config.cfg'))
-inputfile = config.get('main', 'inputfile')
-outputfile = config.get('main', 'outputfile')
-podcastfilename = config.get('main', 'podcastfilename')
-podcastperformer = config.get('main', 'podcastperformer')
-podcastdate = config.get('main', 'podcastdate')
-podcasttitle = config.get('main', 'podcasttitle')
-podcastgenre = config.get('main', 'podcastgenre')
-
-# Function to convert timestamps
-# If time markers is in hours, then convert hours:minutes:secs to minutes:secs and return a converted string
-def convertTime(time):
-    time = time.split(":")
-    timearraylenght = len(time)
-    if(timearraylenght>2):
-        time[0]=int(time[0])*60
-        time[0]=int(time[0])+int(time[1])
-        del time[1]
-        time[0] = str(time[0])
-        time[1] = str(time[1])
-        s = ":"
-        s = s.join(time)
-        time = s
-    else:
-        time[0] = str(time[0])
-        time[1] = str(time[1])
-        s = ":"
-        s = s.join(time)
-        time = s
-    return time
-
-# Open file
-if path.exists(inputfile):
-    print("Open file", inputfile, "to read")
-
-    # With the open file we do this
-    with open(inputfile, mode='r', encoding='utf-8') as f:
-        # Read it line by line (and remove first symbol)
-        array = [line.rstrip('\n') for line in f]
-
-        # Delete first row (there is no need for this row)
-        del array[0]
-
-        length = len(array)
-        print("Found", length, "lines\n")
-
-        # When we open a reading file, we also need a writing file
-        with open(outputfile, mode='w', encoding='utf-8') as filetowrite:
-            # Let's put a headers down there (tabs and spaces are important here!)
-            podcastcomment = "Created by CSVtoCUE by Dmitriy Zombak (Zavtracast)"
-            firstcontent = """REM GENRE %s
-REM DATE %s
-REM COMMENT \"%s\"
-PERFORMER \"%s\"
-TITLE \"%s\"
-FILE \"%s\"""" % (podcastgenre, podcastdate, podcastcomment, podcastperformer, podcasttitle, podcastfilename)
-            filetowrite.write(firstcontent)
-
-            # We created a list for every single line
-            for linenumber, oneline in enumerate(array):
-                newline = oneline.split("\t")
-                # Get rid if milliseconds (no need of them) and convert time
-                timearray = newline[1].split(".")
-                time = timearray[0]
-                newtime = convertTime(time)
-                chaptername = newline[0]
-                # Get some linenumber and if it below 10, to format it with leading zero
-                linenumber = linenumber+1
-                if(linenumber<10):
-                    linenumber = '%0*d' % (2, linenumber)
-                # Let's write chapters in file (tabs and spacec are important here!)
-                maincontent = """\n    TRACK %s AUDIO\n        TITLE \"%s\"\n        PERFORMER \"%s\"\n        INDEX 01 %s""" % (linenumber, chaptername, podcastperformer, newtime)
-                filetowrite.write(maincontent)
-
-        print("Everything done. Results are in output file", outputfile, "\n")
-
+# Determine base directory (works both for .py script and PyInstaller .exe)
+if getattr(sys, 'frozen', False):
+    BASE_DIR = Path(sys.executable).resolve().parent
 else:
-    print("File", inputfile, "not found! Please double check the export settings!\n")
+    BASE_DIR = Path(__file__).resolve().parent
+
+config_path = BASE_DIR / 'config.cfg'
+
+if not config_path.exists():
+    print(f"Error: config.cfg not found in {BASE_DIR}\n")
+    input("Press Enter to exit...")
+    sys.exit(1)
+
+# Read configuration
+config = configparser.ConfigParser()
+with config_path.open(encoding='utf-8') as cfg_file:
+    config.read_file(cfg_file)
+
+raw_input = Path(config.get('main', 'inputfile'))
+raw_output = Path(config.get('main', 'outputfile'))
+
+input_file = raw_input if raw_input.is_absolute() else BASE_DIR / raw_input
+output_file = raw_output if raw_output.is_absolute() else BASE_DIR / raw_output
+
+podcast_filename = config.get('main', 'podcastfilename')
+podcast_performer = config.get('main', 'podcastperformer')
+podcast_date = config.get('main', 'podcastdate')
+podcast_title = config.get('main', 'podcasttitle')
+podcast_genre = config.get('main', 'podcastgenre')
+
+
+def convert_time(time_str):
+    """Convert HH:MM:SS.ms or MM:SS.ms to CUE format MM:SS:FF (75 fps)."""
+    if "." in time_str:
+        main_time, ms_part = time_str.split(".", 1)
+        ms_fraction = float("0." + ms_part)
+        frames = min(round(ms_fraction * 75), 74)
+    else:
+        main_time = time_str
+        frames = 0
+
+    parts = main_time.split(":")
+    if len(parts) > 2:
+        minutes = int(parts[0]) * 60 + int(parts[1])
+        seconds = int(parts[2])
+    else:
+        minutes = int(parts[0])
+        seconds = int(parts[1])
+
+    return f"{minutes:02d}:{seconds:02d}:{frames:02d}"
+
+
+def escape_cue_text(text):
+    """Replace double quotes so they don't break CUE string literals."""
+    return text.replace('"', "'").strip()
+
+
+if input_file.exists():
+    print(f"Open file {input_file} to read")
+
+    with input_file.open(mode='r', encoding='utf-8') as f:
+        lines = [line.rstrip('\r\n') for line in f]
+
+    # Remove header row and filter out empty lines
+    data_lines = [line for line in lines[1:] if line.strip()]
+    print(f"Found {len(data_lines)} lines\n")
+
+    if len(data_lines) > 99:
+        print(
+            f"Warning: Found {len(data_lines)} chapters, but CUE format supports "
+            f"a maximum of 99 tracks. Only the first 99 chapters will be exported.\n"
+        )
+        data_lines = data_lines[:99]
+
+    with output_file.open(mode='w', encoding='utf-8') as out:
+        comment = "Created by CSVtoCUE by Dmitriy Zombak (Zavtracast)"
+        header = (
+            f'REM GENRE {podcast_genre}\n'
+            f'REM DATE {podcast_date}\n'
+            f'REM COMMENT "{comment}"\n'
+            f'PERFORMER "{escape_cue_text(podcast_performer)}"\n'
+            f'TITLE "{escape_cue_text(podcast_title)}"\n'
+            f'FILE "{podcast_filename}"'
+        )
+        out.write(header)
+
+        for track_index, line in enumerate(data_lines, start=1):
+            columns = line.split("\t")
+            chapter_name = escape_cue_text(columns[0])
+            cue_time = convert_time(columns[1].strip())
+            track_num = f"{track_index:02d}"
+
+            track_block = (
+                f'\n    TRACK {track_num} AUDIO'
+                f'\n        TITLE "{chapter_name}"'
+                f'\n        PERFORMER "{escape_cue_text(podcast_performer)}"'
+                f'\n        INDEX 01 {cue_time}'
+            )
+            out.write(track_block)
+
+    print(f"Everything done. Results are in output file {output_file}\n")
+else:
+    print(f"File {input_file} not found! Please double check the export settings!\n")
+
+input("Press Enter to exit...")

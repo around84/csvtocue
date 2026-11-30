@@ -7,80 +7,80 @@ FILE "file.mp3"
     TRACK 01 AUDIO
         TITLE "First Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 1:34
+        INDEX 01 01:34:61
     TRACK 02 AUDIO
         TITLE "Second Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 6:27
+        INDEX 01 06:27:19
     TRACK 03 AUDIO
         TITLE "Third Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 15:54
+        INDEX 01 15:54:22
     TRACK 04 AUDIO
         TITLE "Fourth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 41:00
+        INDEX 01 41:00:27
     TRACK 05 AUDIO
         TITLE "Fifth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 44:02
+        INDEX 01 44:02:70
     TRACK 06 AUDIO
         TITLE "Sixth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 48:08
+        INDEX 01 48:08:61
     TRACK 07 AUDIO
         TITLE "Seventh Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 55:14
+        INDEX 01 55:14:43
     TRACK 08 AUDIO
         TITLE "Eight Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 59:26
+        INDEX 01 59:26:73
     TRACK 09 AUDIO
         TITLE "Ninth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 68:02
+        INDEX 01 68:02:59
     TRACK 10 AUDIO
         TITLE "Tenth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 74:17
+        INDEX 01 74:17:11
     TRACK 11 AUDIO
         TITLE "Eleventh Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 79:17
+        INDEX 01 79:17:20
     TRACK 12 AUDIO
         TITLE "Twelfth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 87:33
+        INDEX 01 87:33:44
     TRACK 13 AUDIO
         TITLE "Thirteen Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 94:29
+        INDEX 01 94:29:62
     TRACK 14 AUDIO
         TITLE "Fourteenth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 103:29
+        INDEX 01 103:29:13
     TRACK 15 AUDIO
         TITLE "Fifteenth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 114:06
+        INDEX 01 114:06:16
     TRACK 16 AUDIO
         TITLE "Sixteenth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 117:57
+        INDEX 01 117:57:70
     TRACK 17 AUDIO
         TITLE "Seventeenth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 120:07
+        INDEX 01 120:07:43
     TRACK 18 AUDIO
         TITLE "Eighteenth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 132:43
+        INDEX 01 132:43:21
     TRACK 19 AUDIO
         TITLE "Nineteenth Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 139:19
+        INDEX 01 139:19:62
     TRACK 20 AUDIO
         TITLE "Twelve Chapter"
         PERFORMER "Podcast Name"
-        INDEX 01 165:19
+        INDEX 01 165:19:62

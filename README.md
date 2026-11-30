@@ -1,34 +1,83 @@
 # CSVtoCUE
-Adobe Audition Markers (.CSV) converter to Podcast Chapters (.CUE) format
 
-## Что это? / What is it?
-Скрипт, конвертирующий CSV-маркеры [Adobe Audition](https://www.adobe.com/products/audition.html) в формате CUE, понятный [Podcast Chapters](https://chaptersapp.com/)
+Простая утилита для конвертации экспортированных маркеров глав подкаста (TSV/CSV с разделителем табуляции, например из Adobe Audition) в стандартный файл разметки **`.cue`**.
 
-It's a script in python to convert [Adobe Audition](https://www.adobe.com/products/audition.html) markers in .csv format to .cue format which [Podcast Chapters](https://chaptersapp.com/) uses
+## Возможности
 
-## В чём смысл? / What's the point of this?
+- **Конвертация таймкодов в формат CUE (`MM:SS:FF`)**: автоматически переводит часы в минуты (например, `01:15:30` → `75:30`) и конвертирует миллисекунды во фреймы стандарта Audio CD (**75 кадров/сек**, `00`–`74`).
+- **Поддержка кириллицы**: корректная работа с UTF-8 как во входных файлах, так и в файле конфигурации.
+- **Защита от ошибок разметки**:
+  - автоматическая замена двойных кавычек `"` в названиях глав на одинарные `'`, чтобы не ломать синтаксис `.cue`;
+  - пропуск пустых строк во входном файле;
+  - контроль ограничения стандарта CUE на максимум **99 треков** (при превышении выводится предупреждение и экспортируются первые 99 глав).
 
-Маркеры, создаваемые в Adobe Audition во время монтажа (создаются по нажатию клавиши M) можно конвертировать в понятный формат для создания глав в подкастах.
+---
 
-In Adobe Audition you can create a marker by pressing M button. It's very useful and can be converted to chapter format in your podcasts. 
+## Формат входного файла
 
-## Что нужно? / Requirements
+Скрипт ожидает текстовый файл с разделителем **табуляция (`\t`)** в кодировке **UTF-8**, где первая строка — заголовок (она пропускается при обработке):
 
-1. Установите Python3 / Install Python3
-2. Поправьте параметры в файле config.cfg под себя / Please change your options in config.cfg file
-
-## Как пользоваться? / How to use it
-
-1. Расставляем маркеры в Adobe Audition при монтаже / Put some markers in Adobe Audition when you editing
-
-2. Выделяем все маркеры и экспортируем их "Export Selected markers to CSV" / Select them all and press "Export Selected markers to CSV"
-
-3. Сохраняем под именем "markers.csv" в папке со скриптом / Save those markers by "markers.csv" filename in script folder
-
-4. Запустите скрипт в терминале следующей командой / Run this script in your terminal by this command
+```text
+Name	Start	Duration	Time Format	Type	Description
+Вступление	00:00:00.000	00:02:15.500	decimal	Cue	
+Главные новости недели	00:02:15.500	00:45:10.120	decimal	Cue	
+Ответы на вопросы	01:05:40.750	00:15:00.000	decimal	Cue	
 ```
- python csvtocue.py
-  ```
-   Или, если вы на Windows, запустить файл run.bat / Or else, if you're on Windows just execute run.bat
 
-5. Готовые маркеры сконвертируются в формат .CUE в файл markers.cue, который можно скормить Podcast Chapters / All markers are converted to markers.cue file in .CUE format which you're use in Podcast Chapters program
+- **1-й столбец**: название главы (`TITLE`).
+- **2-й столбец**: таймкод начала (`HH:MM:SS.ms` или `MM:SS.ms`).
+
+---
+
+## Настройка `config.cfg`
+
+Файл конфигурации должен лежать рядом со скриптом и иметь кодировку **UTF-8**:
+
+```ini
+[main]
+inputfile = markers.csv
+outputfile = podcast.cue
+podcastfilename = podcast.mp3
+podcastperformer = Zavtracast
+podcastdate = 2026
+podcasttitle = Выпуск #100
+podcastgenre = Podcast
+```
+
+| Параметр | Описание |
+| :--- | :--- |
+| `inputfile` | Имя или полный путь к входному файлу с маркерами |
+| `outputfile` | Имя или полный путь для сохранения итогового `.cue` |
+| `podcastfilename` | Имя аудиофайла, к которому привязывается `.cue` |
+| `podcastperformer` | Автор / ведущие подкаста (`PERFORMER`) |
+| `podcastdate` | Год или дата выпуска (`REM DATE`) |
+| `podcasttitle` | Название выпуска (`TITLE`) |
+| `podcastgenre` | Жанр (`REM GENRE`) |
+
+---
+
+## Запуск из исходного кода (Python)
+
+Требуется **Python 3.8+** (дополнительные библиотеки не нужны, используются только стандартные модули).
+
+```bash
+python csvtocue.py
+```
+
+### Сборка `.exe`
+
+Если вы хотите собрать исполняемый файл для Windows:
+
+```bash
+pip install pyinstaller
+pyinstaller --onefile --console --name CSVtoCUE csvtocue.py
+```
+
+Собранный файл появится в папке `dist/CSVtoCUE.exe`.
+Файл конфигурации должен лежать рядом с `.exe` и иметь кодировку **UTF-8**
+
+---
+
+## Автор
+
+Forked from **Dmitriy Zombak** ([Zavtracast](https://zavtracast.ru)) ([Git](https://github.com/zombak/csvtocue))

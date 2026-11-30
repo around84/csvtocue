@@ -1,2 +1,1 @@
 python csvtocue.py
-pause
